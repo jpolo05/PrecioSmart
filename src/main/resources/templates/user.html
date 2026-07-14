@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html class="h-100" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <th:block th:replace="~{fragments/head :: header}" />
+    <title>PrecioSmart - Perfil</title>
+</head>
+
+<body class="d-flex flex-column h-100">
+    <header th:replace="~{fragments/nav.html :: nav}"></header>
+
+    <main class="flex-shrink-0">
+
+        <section class="profile-hero">
+            <div class="profile-hero-inner" th:if="${u != null}">
+                <span class="profile-kicker">MI CUENTA</span>
+
+                <h1 class="display-5  text-white fw-bold mb-3">
+                    Bienvenido de nuevo, <strong><span th:text="${user.username}">Paco</span></strong>
+                </h1>
+
+
+                <th:block th:if="${u.hasRole('ADMIN')}">
+                    <p class="fs-5 fw-light text-white">
+                        Eres un administrador, puedes gestionar los productos, las solicitudes de los usuarios y mucho
+                        más.
+                    </p>
+                    <p class="fs-6 fw-light text-white">
+                        Accede a tu panel de administración para gestionar los usuarios y peticiones.
+                    </p>
+
+                </th:block>
+                <th:block th:unless="${u.hasRole('ADMIN')}">
+                    <p class="fs-5 fw-light text-white">
+                        Ya puedes empezar a ahorrar tiempo y esfuerzo.
+                    </p>
+                    <p class="fs-6 fw-light text-white">
+                        Accede a tus carritos personalizados, solicita nuevos productos y gestiona tus notificaciones.
+                    </p>
+                </th:block>
+
+            </div>
+        </section>
+
+
+        <div class="container py-5 panel-lg ">
+            <div class="row mb-5">
+                <h2>Tu Perfil</h2>
+                <div class="col-12 col-lg-10">
+                    <ul class="list-group mb-4">
+                        <li class="list-group-item"><strong>Nombre:</strong> <span
+                                th:text="${user.username}">Paco</span></li>
+                        <li class="list-group-item"><strong>Email:</strong> <span th:text="${user.email}"></span>
+                        </li>
+                        <li class="list-group-item"><strong>Nº de inicios de sesión:</strong> <span
+                                th:text="${user.contador}"></span>
+                        </li>
+                    </ul>
+
+                    <h3 class="h5 fw-bold mb-3">Cambiar foto de perfil</h3>
+                    <div id="profile" class="card border-0 shadow-sm bg-light-subtle">
+                        <div class="card-body p-4">
+                            <label for="f_avatar" class="form-label fw-semibold">Selecciona una imagen</label>
+                            <input class="form-control form-control-sm mb-3" type="file" id="f_avatar"
+                                accept="image/jpeg,image/png">
+
+
+                            <div class="text-center mb-3">
+                                <img class="preview img-thumbnail " id="avatar" />
+                            </div>
+
+                            <form th:action="@{/user/__${user.id}__/pic}" class="d-grid">
+                                <button id="postAvatar" class="btn btn-naranja fw-semibold">Usar como foto de
+                                    perfil</button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-12 col-lg-10 mt-4">
+                    <div class="card-naranja">
+                        <div class="card-body p-4">
+                            <h3 class="h5 fw-bold mb-3">Estadísticas de Solicitudes</h3>
+                            <div class="d-flex flex-column">
+                                <span class="fs-5 fw-semibold text-success mb-2">Aceptadas: <span
+                                        th:text="${aceptadas}"></span></span>
+                                <span class="fs-5 fw-semibold text-danger mb-2">Rechazadas: <span
+                                        th:text="${rechazadas}"></span></span>
+                                <hr class="text-naranja my-2" style="opacity: 0.5; border-width: 2px;">
+                                <span class="fs-5 fw-semibold text-dark">Total: <span th:text="${total}"></span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container">
+                <h2 class="mt-5">Mensajes de <span th:text="${user.username}">Paco</span></h2>
+                <!-- recepción de mensajes -->
+                <div class="py-5 row" id="mensajes">
+                </div>
+                <!-- envío de mensajes -->
+                <div class="py-5 row ">
+                    <form th:action="@{/user/{id}/msg(id=${user.id})}" method="POST">
+                        <input type="text" id="message" class="me-2" placeholder="escribe a este usuario" />
+                        <button id="sendmsg" class="btn btn-secondary" type="submit">Enviar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <th:block th:replace="~{fragments/footer.html :: footer}" />
+
+    <script th:src="@{/js/ajax-demo.js}"></script>
+</body>
+
+</html>

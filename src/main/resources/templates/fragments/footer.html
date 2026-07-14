@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Footer fragment - rest is empty</title>
+</head>
+
+<body>
+    <!-- ver https://getbootstrap.com/docs/5.0/examples/sticky-footer-navbar/ -->
+    <footer th:fragment="footer" class="footer mt-auto py-3 bg-light">
+        <div class="container">
+            <p class="text-center fs-4 text-naranja m-1">PrecioSmart</p>
+            <p class="text-center m-2">Compara precios y ahorra en cada compra</p>
+            <small class="text-center d-block">© 2026 PrecioSmart - Todos los derechos reservados</small>
+        </div>
+        <!-- Bootstrap -->
+        <script th:src="@{/js/bootstrap.bundle-5.3.3.js}" src="js/bootstrap.bundle-5.3.3.js"></script>
+
+        <!-- Websockets -->
+        <script th:src="@{/js/stomp.js}" src="js/stomp.js"></script>
+        <script th:src="@{/js/iw.js}" src="js/iw.js"></script>
+
+        <!-- Otros scripts de interacción, aquí -->
+    </footer>
+</body>
+
+</html>

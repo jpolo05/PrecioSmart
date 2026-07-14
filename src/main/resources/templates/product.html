@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html class="h-100" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <th:block th:replace="~{fragments/head :: header}" />
+    <title>PrecioSmart - Producto</title>
+</head>
+
+<body class="d-flex flex-column h-100">
+    <header th:replace="~{fragments/nav.html :: nav}"></header>
+
+    <main class="flex-shrink-0 bg-light-subtle">
+        <div class="container py-5">
+            <div id="product-info">
+                <div class="card panel-xxl w-100 h-auto">
+
+                    <th:block th:if="${edit == null or !edit}">
+                        <div th:replace="~{fragments/product_info :: productInfo(${product}, ${carts}, ${u})}"></div>
+                    </th:block>
+
+                    <th:block th:if="${edit != null and edit}">
+                        <div th:replace="~{fragments/product_edit :: productEdit(${product})}"></div>
+                    </th:block>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="container pb-5 text-center">
+            <div id="compare" th:if="${edit == null or !edit}">
+                <div class="card panel-xxl w-100 p-4 p-md-5 rounded-3 bg-white">
+                    <h3 class="mb-3 p-2 text-center text-black mb-5">
+                        Comparar precios por supermercado
+                    </h3>
+                    <ul class="list-unstyled d-flex flex-wrap justify-content-center my-0 gap-3">
+                        <li th:each="entry : ${result}"
+                            class="rounded-3 p-3 text-start d-flex flex-column border-products"
+                            style="min-width: 280px; max-width: 280px;">
+                            <div th:if="${entry == null or entry.product == null}">
+                                <h3 class="fs-5 mb-2 text-center d-flex align-items-center justify-content-center gap-2">
+                                    <img th:src="@{/admin/supermarkets/{supermercadoID}/pic(supermercadoID=${entry.supermarket != null ? entry.supermarket.id : 0})}" 
+                                        th:alt="${'Logo de ' + entry.supermarket.name}" style="width: 40px; height: 40px  ; object-fit: contain;">
+                                    <b th:text="${entry.supermarket.name}">Supermercado</b>
+                                </h3>
+                                <p class="text-naranja fw-bold mb-2">Producto no disponible</p>
+                                <p class="text-muted mb-0 small">Ese producto no esta en ese supermercado.</p>
+                                <div>
+                                    <a th:href="@{/user/request(EAN=${product.EAN},supermarket=${entry.supermarket.name},type=1)}"
+                                        th:text="|Añade el producto a ${entry.supermarket.name}|"
+                                        class="btn btn-naranja btn-sm rounded-3 w-100 mt-2">Añade el producto a este
+                                        supermercado</a>
+                                </div>
+                            </div>
+                            <div th:if="${entry != null and entry.product != null and 
+                                        product != null and entry.product.id != product.id}">
+                                <h3
+                                    class="fs-5 mb-2 text-center d-flex align-items-center justify-content-center gap-2">
+                                    <img th:src="@{/admin/supermarkets/{supermercadoID}/pic(supermercadoID=${entry.supermarket != null ? entry.supermarket.id : 0})}" 
+                                        th:alt="${'Logo de ' + entry.supermarket.name}" style="width: 40px; height: 40px  ; object-fit: contain;">
+                                    <b th:text="${entry.supermarket.name}">Supermercado</b>
+                                </h3>
+                                <p class="text-naranja fw-bold mb-2">Producto no disponible</p>
+                                <div class="d-flex align-items-center gap-2 mb-3">
+                                    <img th:src="@{/product/{productoID}/pic(productoID=${entry.product != null ? entry.product.id : 0})}"
+                                        style="width: 48px; height: 48px; object-fit: cover;" alt="Producto similar">
+                                    <div>
+                                        <p class="text-muted fw-bold small mb-1">Producto similar:</p>
+                                        <p class="text-muted small mb-0" th:text="${entry.product.name}">Nombre del
+                                            producto</p>
+                                        <p class="text-muted small mb-0" th:text="${entry.product.brand}">Marca del
+                                            producto</p>
+                                    </div>
+                                </div>
+                                <a th:href="@{/product/{productoID}(productoID=${entry.product.id})}"
+                                    class="btn btn-naranja btn-sm rounded-3 w-100 ">
+                                    Comparar
+                                </a>
+                                <div>
+                                    <a th:href="@{/user/request(EAN=${product.EAN},supermarket=${entry.supermarket.name},type=1)}"
+                                        th:text="|Añade el producto a ${entry.supermarket.name}|"
+                                        class="btn btn-naranja btn-sm rounded-3 w-100 mt-2">Añade el producto a este
+                                        supermercado</a>
+                                </div>
+                            </div>
+
+                            <div th:if="${entry != null and entry.product != null and 
+                                        product != null and entry.product.id == product.id}">
+                                <h3 class="fs-5 mb-2 text-center d-flex align-items-center justify-content-center gap-2">
+                                    <img th:src="@{/admin/supermarkets/{supermercadoID}/pic(supermercadoID=${entry.supermarket != null ? entry.supermarket.id : 0})}" 
+                                        th:alt="${'Logo de ' + entry.supermarket.name}" style="width: 40px; height: 40px  ; object-fit: contain;">
+                                    <b th:text="${entry.supermarket.name}">Supermercado</b>
+                                </h3>
+                                <h5 class="mb-2"><span class="text-muted">Precio:</span> <b
+                                        th:text="${entry.price} + ' €'">0,00 €</b></h5>
+                                <p class="small text-muted mb-0" th:if="${entry.date != null}"
+                                    th:text="'Actualizado: ' + ${#temporals.format(entry.date, 'dd/MM/yyyy HH:mm')}">
+                                    Actualizado: -</p>
+                            </div>  
+                        </li>
+                    </ul>
+                    <p class="text-muted mb-0 mt-2" th:if="${#lists.isEmpty(result)}">No hay supermercados disponibles.
+                    </p>
+                    <div>
+                        <h4 class="mb-3 p-2 text-center text-black mt-5">
+                            ¿El precio actual no coincide con el que usted ve en el supermercado?
+                        </h4>
+                        <a th:href="@{/user/request(EAN=${product.EAN},type=2)}"
+                            class="btn btn-naranja btn-sm rounded-3 w-100 mt-2">
+                            Solicita una actualización de precio
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div th:unless="${edit == null or !edit}">
+                <ul class="list-unstyled d-flex flex-wrap justify-content-center my-0 gap-3">
+                    <li th:each="entry : ${result}">
+                        <div th:if="${entry != null and entry.product != null and 
+                                    product != null and entry.product.id == product.id}"
+                            class="rounded-3 p-3 text-start d-flex flex-column border-products"
+                            style="min-width: 280px; max-width: 280px;">
+                            <form th:action="@{/product/{productoID}/editPrice(productoID=${product.id})}" method="post">
+                                <input type="hidden" name="_csrf" th:value="${_csrf.token}"/>
+                                <input type="hidden" name="supermarketID" th:value="${entry.supermarket.id}"/>
+                                <h3 class="fs-5 mb-2 text-center d-flex align-items-center justify-content-center gap-2">
+                                    <img th:src="@{/admin/supermarkets/{supermercadoID}/pic(supermercadoID=${entry.supermarket != null ? entry.supermarket.id : 0})}" 
+                                        th:alt="${'Logo de ' + entry.supermarket.name}" style="width: 40px; height: 40px  ; object-fit: contain;">
+                                    <b th:text="${entry.supermarket.name}">Supermercado</b>
+                                </h3>
+                                <div class="d-flex flex-row text-start align-items-center">
+                                    <h5 class="mb-2 d-flex align-items-center gap-2">
+                                        <span class="text-muted">Precio:</span>
+                                        <input type="number" name="price" step="0.01" min="0" class="form-control form-control-md d-inline-block ms-2"
+                                            th:value="${entry.price}" >
+                                        <b>€</b>
+                                    </h5>
+                                </div>
+                                <p class="small text-muted mb-0" th:if="${entry.date != null}"
+                                    th:text="'Actualizado: ' + ${#temporals.format(entry.date, 'dd/MM/yyyy HH:mm')}">
+                                    Actualizado: -</p>
+                                <button type="submit" class="btn btn-naranja btn-md px-4 py-3 shadow-sm">
+                                    Actualizar Precio
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <script th:src="@{/js/script-product.js}"></script>
+    </main>
+
+    <th:block th:replace="~{fragments/footer.html :: footer}" />
+</body>
+
+</html>
